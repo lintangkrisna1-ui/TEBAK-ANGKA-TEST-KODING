@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guessly — Tebak Angka</title>
+<style>
+  :root{
+    --bg-1:#0b0f1a;
+    --bg-2:#141a2e;
+    --accent:#7c5cff;
+    --accent-2:#22d3ee;
+    --success:#22c55e;
+    --danger:#f87171;
+    --warn:#fbbf24;
+    --card-bg:rgba(255,255,255,0.05);
+    --card-border:rgba(255,255,255,0.12);
+    --text-1:#f3f4f6;
+    --text-2:#9ca3af;
+    --radius:clamp(12px,2vw,20px);
+    --gap:clamp(12px,2vw,20px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:100%;
+    min-height:100dvh;
+    overflow-x:hidden;
+  }
+  body{
+    font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(124,92,255,0.25), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(34,211,238,0.18), transparent 45%),
+      linear-gradient(160deg,var(--bg-1),var(--bg-2));
+    color:var(--text-1);
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:clamp(12px,3vw,32px);
+  }
+  .wrap{
+    width:100%;
+    max-width:920px;
+    display:flex;
+    flex-direction:column;
+    gap:var(--gap);
+    align-items:center;
+  }
+
+  /* Header */
+  header.top{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .logo{
+    width:clamp(36px,6vw,44px);
+    height:clamp(36px,6vw,44px);
+    border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(18px,3vw,22px);
+    box-shadow:0 6px 18px rgba(124,92,255,0.4);
+  }
+  .brand-text{display:flex;flex-direction:column;line-height:1.15;}
+  .brand-name{font-weight:700;font-size:clamp(16px,3vw,20px);}
+  .badge{
+    align-self:flex-start;
+    margin-top:2px;
+    font-size:clamp(9px,1.8vw,11px);
+    letter-spacing:0.08em;
+    color:var(--accent-2);
+    background:rgba(34,211,238,0.12);
+    border:1px solid rgba(34,211,238,0.3);
+    padding:2px 8px;
+    border-radius:999px;
+    font-weight:600;
+  }
+  .how-btn{
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    color:var(--text-1);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:clamp(12px,2.2vw,14px);
+    cursor:pointer;
+    display:flex;align-items:center;gap:6px;
+    transition:transform .15s ease, background .2s ease;
+  }
+  .how-btn:hover{background:rgba(255,255,255,0.1);transform:translateY(-2px);}
+  .how-btn:active{transform:translateY(0) scale(.97);}
+
+  /* Hero */
+  .hero{
+    text-align:center;
+    padding:clamp(8px,2vw,16px) 0;
+  }
+  .hero h1{
+    font-size:clamp(28px,6vw,44px);
+    font-weight:800;
+    background:linear-gradient(90deg,#fff,var(--accent-2));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    letter-spacing:-0.02em;
+  }
+  .hero p{
+    margin-top:8px;
+    color:var(--text-2);
+    font-size:clamp(13px,2.4vw,16px);
+    max-width:520px;
+    margin-inline:auto;
+  }
+
+  /* Card base */
+  .card{
+    width:100%;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:var(--radius);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    padding:clamp(16px,4vw,28px);
+    box-shadow:0 8px 32px rgba(0,0,0,0.35);
+    animation:cardIn .5s ease both;
+  }
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(14px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  .game-card{
+    display:flex;
+    flex-direction:column;
+    gap:clamp(14px,2.5vw,20px);
+    align-items:center;
+    text-align:center;
+  }
+  .range-hint{
+    color:var(--text-2);
+    font-size:clamp(12px,2.2vw,14px);
+  }
+
+  .input-row{
+    width:100%;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  #guessInput{
+    flex:1 1 160px;
+    min-width:0;
+    max-width:220px;
+    padding:clamp(10px,2.4vw,14px);
+    font-size:clamp(16px,3vw,20px);
+    text-align:center;
+    border-radius:12px;
+    border:1px solid var(--card-border);
+    background:rgba(255,255,255,0.06);
+    color:var(--text-1);
+    outline:none;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  #guessInput:focus{
+    border-color:var(--accent-2);
+    box-shadow:0 0 0 3px rgba(34,211,238,0.25);
+  }
+  #guessBtn{
+    flex:1 1 140px;
+    max-width:200px;
+    padding:clamp(10px,2.4vw,14px) clamp(16px,3vw,22px);
+    font-size:clamp(14px,2.6vw,17px);
+    font-weight:700;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#0b0f1a;
+    cursor:pointer;
+    transition:transform .15s ease, box-shadow .2s ease, opacity .2s ease;
+    box-shadow:0 6px 18px rgba(124,92,255,0.35);
+  }
+  #guessBtn:hover:not(:disabled){transform:translateY(-2px);}
+  #guessBtn:active:not(:disabled){transform:translateY(0) scale(.96);}
+  #guessBtn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;}
+
+  /* Chances indicator */
+  .chances{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    align-items:center;
+    width:100%;
+  }
+  .chances-label{
+    font-size:clamp(12px,2.2vw,14px);
+    color:var(--text-2);
+  }
+  .dots{
+    display:flex;
+    gap:8px;
+  }
+  .dot{
+    width:clamp(14px,3vw,18px);
+    height:clamp(14px,3vw,18px);
+    border-radius:50%;
+    background:rgba(255,255,255,0.12);
+    border:1px solid var(--card-border);
+    transition:background .3s ease, transform .3s ease;
+  }
+  .dot.used{
+    background:var(--danger);
+    transform:scale(1.05);
+  }
+
+  /* feedback */
+  .feedback{
+    min-height:clamp(40px,8vw,54px);
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(15px,3vw,20px);
+    font-weight:700;
+    border-radius:12px;
+    padding:8px 12px;
+    transition:background .2s ease;
+  }
+  .feedback.high{color:var(--warn);}
+  .feedback.low{color:var(--accent-2);}
+  .feedback.win{color:var(--success);}
+  .feedback.lose{color:var(--danger);}
+  .feedback.pop{animation:pop .35s ease;}
+  @keyframes pop{
+    0%{transform:scale(.85);opacity:0;}
+    60%{transform:scale(1.05);opacity:1;}
+    100%{transform:scale(1);}
+  }
+
+  #playAgainBtn{
+    display:none;
+    padding:clamp(10px,2.4vw,13px) clamp(20px,4vw,28px);
+    font-size:clamp(14px,2.6vw,16px);
+    font-weight:700;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(135deg,var(--success),var(--accent-2));
+    color:#0b0f1a;
+    cursor:pointer;
+    transition:transform .15s ease;
+  }
+  #playAgainBtn:hover{transform:translateY(-2px);}
+  #playAgainBtn:active{transform:translateY(0) scale(.96);}
+
+  /* Stats */
+  .stats-grid{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(clamp(90px,22vw,130px),1fr));
+    gap:10px;
+  }
+  .stat-box{
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:clamp(10px,2.5vw,16px);
+    text-align:center;
+    transition:transform .2s ease, background .2s ease;
+  }
+  .stat-box:hover{transform:translateY(-3px);background:rgba(255,255,255,0.07);}
+  .stat-value{
+    font-size:clamp(18px,4vw,26px);
+    font-weight:800;
+    background:linear-gradient(90deg,#fff,var(--accent-2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .stat-label{
+    margin-top:2px;
+    font-size:clamp(10px,2vw,12px);
+    color:var(--text-2);
+    letter-spacing:0.03em;
+  }
+  .stats-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    width:100%;
+    margin-bottom:12px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .section-title{
+    font-size:clamp(14px,2.6vw,17px);
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .reset-btn{
+    font-size:clamp(11px,2vw,13px);
+    padding:6px 12px;
+    border-radius:999px;
+    border:1px solid rgba(248,113,113,0.4);
+    background:rgba(248,113,113,0.1);
+    color:var(--danger);
+    cursor:pointer;
+    transition:background .2s ease, transform .15s ease;
+  }
+  .reset-btn:hover{background:rgba(248,113,113,0.2);}
+  .reset-btn:active{transform:scale(.95);}
+
+  /* History */
+  .history-list{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    max-height:260px;
+    overflow-y:auto;
+    padding-right:4px;
+  }
+  .history-empty{
+    color:var(--text-2);
+    font-size:clamp(12px,2.2vw,14px);
+    text-align:center;
+    padding:12px 0;
+  }
+  .history-item{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:8px 12px;
+    font-size:clamp(12px,2.4vw,14px);
+    animation:slideIn .3s ease both;
+  }
+  @keyframes slideIn{
+    from{opacity:0;transform:translateX(-8px);}
+    to{opacity:1;transform:translateX(0);}
+  }
+  .history-num{font-weight:700;}
+  .history-status{
+    font-weight:600;
+    padding:2px 10px;
+    border-radius:999px;
+    font-size:clamp(10px,2vw,12px);
+  }
+  .history-status.high{background:rgba(251,191,36,0.15);color:var(--warn);}
+  .history-status.low{background:rgba(34,211,238,0.15);color:var(--accent-2);}
+  .history-status.correct{background:rgba(34,197,94,0.15);color:var(--success);}
+
+  /* Result banner */
+  .result-banner{
+    display:none;
+    width:100%;
+    text-align:center;
+    border-radius:14px;
+    padding:clamp(14px,3vw,20px);
+    font-weight:700;
+    animation:pop .4s ease;
+  }
+  .result-banner.show{display:block;}
+  .result-banner.win{
+    background:rgba(34,197,94,0.12);
+    border:1px solid rgba(34,197,94,0.35);
+    color:var(--success);
+  }
+  .result-banner.lose{
+    background:rgba(248,113,113,0.12);
+    border:1px solid rgba(248,113,113,0.35);
+    color:var(--danger);
+  }
+  .result-banner .big-emoji{
+    font-size:clamp(28px,6vw,40px);
+    display:block;
+    margin-bottom:6px;
+  }
+  .result-banner .sub{
+    color:var(--text-1);
+    font-weight:500;
+    font-size:clamp(12px,2.2vw,14px);
+    margin-top:4px;
+  }
+
+  footer{
+    color:var(--text-2);
+    font-size:clamp(10px,2vw,12px);
+    text-align:center;
+    padding:10px 0 4px;
+  }
+
+  /* Toast */
+  #toastContainer{
+    position:fixed;
+    top:16px;
+    left:50%;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    z-index:999;
+    width:min(92vw,360px);
+  }
+  .toast{
+    background:rgba(20,26,46,0.95);
+    border:1px solid var(--danger);
+    color:var(--text-1);
+    padding:10px 16px;
+    border-radius:10px;
+    font-size:clamp(12px,2.4vw,14px);
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    animation:toastIn .25s ease, toastOut .3s ease 2.2s forwards;
+  }
+  @keyframes toastIn{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes toastOut{to{opacity:0;transform:translateY(-10px);}}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+    padding:16px;
+    animation:fadeIn .2s ease;
+  }
+  .modal-overlay.show{display:flex;}
+  @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+  .modal{
+    width:100%;
+    max-width:420px;
+    background:var(--bg-2);
+    border:1px solid var(--card-border);
+    border-radius:16px;
+    padding:clamp(18px,4vw,26px);
+    animation:modalIn .25s ease;
+  }
+  @keyframes modalIn{
+    from{opacity:0;transform:scale(.92) translateY(10px);}
+    to{opacity:1;transform:scale(1) translateY(0);}
+  }
+  .modal h2{
+    font-size:clamp(16px,3vw,20px);
+    margin-bottom:12px;
+  }
+  .modal ol{
+    padding-left:18px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    color:var(--text-2);
+    font-size:clamp(12px,2.4vw,14px);
+  }
+  .modal-close{
+    margin-top:18px;
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#0b0f1a;
+    font-weight:700;
+    cursor:pointer;
+  }
+
+  @media (min-width:640px){
+    .input-row{flex-wrap:nowrap;}
+  }
+</style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">🎯</div>
+      <div class="brand-text">
+        <span class="brand-name">Guessly</span>
+        <span class="badge">NUMBER GAME</span>
+      </div>
+    </div>
+    <button class="how-btn" id="howBtn">❓ Cara Bermain</button>
+  </header>
+
+  <section class="hero">
+    <h1>Tebak Angka</h1>
+    <p>Bisakah kamu menemukan angka rahasia sebelum kesempatanmu habis?</p>
+  </section>
+
+  <section class="card game-card">
+    <p class="range-hint">🔢 Angka rahasia berada di antara <strong>1–100</strong></p>
+
+    <div class="input-row">
+      <input type="number" id="guessInput" placeholder="Masukkan angka" min="1" max="100" inputmode="numeric">
+      <button id="guessBtn">Tebak</button>
+    </div>
+
+    <div class="chances">
+      <span class="chances-label" id="chancesLabel">5 kesempatan</span>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="result-banner" id="resultBanner">
+      <span class="big-emoji" id="resultEmoji"></span>
+      <span id="resultText"></span>
+      <div class="sub" id="resultSub"></div>
+    </div>
+
+    <button id="playAgainBtn">🔁 Main Lagi</button>
+  </section>
+
+  <section class="card">
+    <div class="stats-head">
+      <span class="section-title">📊 Statistik</span>
+      <button class="reset-btn" id="resetStatsBtn">Reset Statistik</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="stat-value" id="statRounds">0</div><div class="stat-label">RONDE</div></div>
+      <div class="stat-box"><div class="stat-value" id="statWins">0</div><div class="stat-label">MENANG</div></div>
+      <div class="stat-box"><div class="stat-value" id="statLosses">0</div><div class="stat-label">KALAH</div></div>
+      <div class="stat-box"><div class="stat-value" id="statWinRate">0%</div><div class="stat-label">WIN RATE</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <span class="section-title">🕘 Riwayat Tebakan</span>
+    <div class="history-list" id="historyList" style="margin-top:12px;">
+      <div class="history-empty" id="historyEmpty">Belum ada tebakan pada ronde ini.</div>
+    </div>
+  </section>
+
+  <footer>Guessly © 2026 — Dibuat untuk hiburan santai 🎮</footer>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>❓ Cara Bermain</h2>
+    <ol>
+      <li>Sistem memilih angka rahasia antara 1–100.</li>
+      <li>Kamu memiliki tepat 5 kesempatan untuk menebak.</li>
+      <li>Masukkan angka lalu tekan "Tebak" atau tekan Enter.</li>
+      <li>Jika tebakan terlalu tinggi atau rendah, kamu akan diberi tahu.</li>
+      <li>Tebak angka yang sama tidak diperbolehkan.</li>
+      <li>Jika benar sebelum kesempatan habis, kamu menang!</li>
+      <li>Jika kesempatan habis, angka rahasia akan ditampilkan.</li>
+    </ol>
+    <button class="modal-close" id="modalCloseBtn">Mengerti!</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const MAX_CHANCES = 5;
+  const MIN_NUM = 1;
+  const MAX_NUM = 100;
+  const STORAGE_KEY = 'guessly_stats_v1';
+
+  // ---- State ----
+  let target = null;
+  let chancesUsed = 0;
+  let guessedNumbers = [];
+  let gameOver = false;
+
+  // ---- Elements ----
+  const guessInput = document.getElementById('guessInput');
+  const guessBtn = document.getElementById('guessBtn');
+  const dotsEl = document.getElementById('dots');
+  const chancesLabel = document.getElementById('chancesLabel');
+  const feedbackEl = document.getElementById('feedback');
+  const resultBanner = document.getElementById('resultBanner');
+  const resultEmoji = document.getElementById('resultEmoji');
+  const resultText = document.getElementById('resultText');
+  const resultSub = document.getElementById('resultSub');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+  const historyList = document.getElementById('historyList');
+  const historyEmpty = document.getElementById('historyEmpty');
+  const toastContainer = document.getElementById('toastContainer');
+
+  const statRounds = document.getElementById('statRounds');
+  const statWins = document.getElementById('statWins');
+  const statLosses = document.getElementById('statLosses');
+  const statWinRate = document.getElementById('statWinRate');
+  const resetStatsBtn = document.getElementById('resetStatsBtn');
+
+  const howBtn = document.getElementById('howBtn');
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+  // ---- Stats (localStorage) ----
+  function loadStats(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) return JSON.parse(raw);
+    }catch(e){ /* ignore corrupt data */ }
+    return { rounds:0, wins:0, losses:0 };
+  }
+  function saveStats(stats){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); }
+    catch(e){ /* storage unavailable, ignore */ }
+  }
+  let stats = loadStats();
+
+  function renderStats(){
+    statRounds.textContent = stats.rounds;
+    statWins.textContent = stats.wins;
+    statLosses.textContent = stats.losses;
+    const rate = stats.rounds > 0 ? Math.round((stats.wins / stats.rounds) * 100) : 0;
+    statWinRate.textContent = rate + '%';
+  }
+
+  // ---- Toast ----
+  function showToast(msg){
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    toastContainer.appendChild(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+
+  // ---- Dots (chances indicator) ----
+  function renderDots(){
+    dotsEl.innerHTML = '';
+    for(let i=0;i<MAX_CHANCES;i++){
+      const d = document.createElement('div');
+      d.className = 'dot' + (i < chancesUsed ? ' used' : '');
+      dotsEl.appendChild(d);
+    }
+    const remaining = MAX_CHANCES - chancesUsed;
+    chancesLabel.textContent = remaining + ' kesempatan tersisa';
+  }
+
+  // ---- History ----
+  function renderHistory(){
+    historyList.innerHTML = '';
+    if(guessedNumbers.length === 0){
+      historyList.appendChild(historyEmpty);
+      return;
+    }
+    guessedNumbers.slice().reverse().forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      const statusClass = item.status === 'correct' ? 'correct' : (item.status === 'high' ? 'high' : 'low');
+      const statusText = item.status === 'correct' ? 'Benar 🎉' : (item.status === 'high' ? 'Terlalu tinggi' : 'Terlalu rendah');
+      row.innerHTML = `<span class="history-num">${item.num}</span><span class="history-status ${statusClass}">${statusText}</span>`;
+      historyList.appendChild(row);
+    });
+  }
+
+  // ---- Feedback ----
+  function setFeedback(text, cls){
+    feedbackEl.textContent = text;
+    feedbackEl.className = 'feedback ' + (cls || '');
+    // retrigger animation
+    void feedbackEl.offsetWidth;
+    feedbackEl.classList.add('pop');
+  }
+
+  // ---- Round control ----
+  function newRound(){
+    target = Math.floor(Math.random() * (MAX_NUM - MIN_NUM + 1)) + MIN_NUM;
+    chancesUsed = 0;
+    guessedNumbers = [];
+    gameOver = false;
+
+    guessInput.value = '';
+    guessInput.disabled = false;
+    guessBtn.disabled = false;
+    playAgainBtn.style.display = 'none';
+    resultBanner.classList.remove('show','win','lose');
+    setFeedback('', '');
+
+    renderDots();
+    renderHistory();
+    guessInput.focus();
+  }
+
+  function endRound(won){
+    gameOver = true;
+    guessInput.disabled = true;
+    guessBtn.disabled = true;
+
+    stats.rounds += 1;
+    if(won) stats.wins += 1; else stats.losses += 1;
+    saveStats(stats);
+    renderStats();
+
+    resultBanner.classList.add('show', won ? 'win' : 'lose');
+    if(won){
+      resultEmoji.textContent = '🏆';
+      resultText.textContent = 'Selamat, kamu menang!';
+      resultSub.textContent = `Angka ${target} berhasil ditebak dalam ${chancesUsed} percobaan.`;
+    } else {
+      resultEmoji.textContent = '💥';
+      resultText.textContent = 'Yah, kesempatan habis!';
+      resultSub.textContent = `Angka rahasianya adalah ${target}.`;
+    }
+    playAgainBtn.style.display = 'inline-block';
+  }
+
+  function handleGuess(){
+    if(gameOver) return;
+
+    const raw = guessInput.value.trim();
+
+    if(raw === ''){
+      showToast('⚠️ Masukkan angka terlebih dahulu.');
+      return;
+    }
+
+    const num = Number(raw);
+
+    if(!Number.isInteger(num) || num < MIN_NUM || num > MAX_NUM){
+      showToast(`⚠️ Angka harus antara ${MIN_NUM}–${MAX_NUM}.`);
+      return;
+    }
+
+    if(guessedNumbers.some(g => g.num === num)){
+      showToast('⚠️ Angka ini sudah pernah ditebak.');
+      return;
+    }
+
+    chancesUsed += 1;
+
+    if(num === target){
+      guessedNumbers.push({ num, status:'correct' });
+      renderHistory();
+      renderDots();
+      setFeedback('Benar! 🎉', 'win');
+      endRound(true);
+      return;
+    }
+
+    const status = num < target ? 'low' : 'high';
+    guessedNumbers.push({ num, status });
+    renderHistory();
+    renderDots();
+
+    if(status === 'low'){
+      setFeedback('Terlalu rendah!', 'low');
+    } else {
+      setFeedback('Terlalu tinggi!', 'high');
+    }
+
+    if(chancesUsed >= MAX_CHANCES){
+      endRound(false);
+    }
+
+    guessInput.value = '';
+    guessInput.focus();
+  }
+
+  // ---- Events ----
+  guessBtn.addEventListener('click', handleGuess);
+  guessInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') handleGuess();
+  });
+  playAgainBtn.addEventListener('click', newRound);
+
+  resetStatsBtn.addEventListener('click', () => {
+    if(confirm('Yakin ingin menghapus semua statistik? Tindakan ini tidak bisa dibatalkan.')){
+      stats = { rounds:0, wins:0, losses:0 };
+      saveStats(stats);
+      renderStats();
+      showToast('✅ Statistik berhasil direset.');
+    }
+  });
+
+  howBtn.addEventListener('click', () => modalOverlay.classList.add('show'));
+  modalCloseBtn.addEventListener('click', () => modalOverlay.classList.remove('show'));
+  modalOverlay.addEventListener('click', (e) => {
+    if(e.target === modalOverlay) modalOverlay.classList.remove('show');
+  });
+
+  // ---- Init ----
+  renderStats();
+  newRound();
+})();
+</script>
+
+</body>
+</html>
